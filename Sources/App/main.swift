@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     let preferences: Preferences
     let controller: ScrollController
     let rivals = RivalWatcher()
@@ -72,11 +72,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.contentView = NSHostingView(rootView: SettingsView(preferences: preferences, controller: controller, rivals: rivals))
             w.setContentSize(NSSize(width: 760, height: 620))
             w.isReleasedWhenClosed = false
+            w.delegate = self
             w.center()
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The window is rebuilt on demand, so a closed one holds no memory and
+    /// does no work while the wheel is in use.
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow, closing === window else { return }
+        DispatchQueue.main.async { [weak self] in
+            closing.contentView = nil
+            if self?.window === closing { self?.window = nil }
+        }
     }
 
     /// Draws the settings window to a PNG without showing it on screen.

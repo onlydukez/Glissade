@@ -9,7 +9,6 @@ final class ScrollController: NSObject, ObservableObject {
     enum Status: Equatable { case needsPermission, running, paused, failed }
 
     @Published private(set) var status: Status = .needsPermission
-    @Published private(set) var smoothedNotches = 0
 
     private let preferences: Preferences
     private var engine: GlideEngine
@@ -185,7 +184,6 @@ final class ScrollController: NSObject, ObservableObject {
 
         let sign = settings.reverseWheel ? -1 : 1
         engine.notch(dx: dx * sign, dy: dy * sign, at: CACurrentMediaTime())
-        smoothedNotches += 1
         startGlide()
         return false
     }

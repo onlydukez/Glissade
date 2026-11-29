@@ -170,9 +170,7 @@ private struct StatusBar: View {
     }
     private var detail: String {
         switch controller.status {
-        case .running:
-            let n = controller.smoothedNotches
-            return n == 0 ? "Scroll with a mouse wheel to start." : "\(n) notch\(n == 1 ? "" : "es") smoothed since launch."
+        case .running: return "Mouse-wheel notches glide smoothly. Trackpads are left alone."
         case .paused: return "The wheel behaves as macOS normally does."
         case .needsPermission: return "macOS requires it to change scroll events. Glissade never connects to the internet."
         case .failed: return "Remove Glissade from Accessibility in System Settings, add it again, then reopen Glissade."
